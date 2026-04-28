@@ -1,14 +1,24 @@
 #include "main.h"
 
+inline std::string env(const char* e)
+{
+    auto v = std::getenv(e);
+    if(v)
+	{
+		return std::string(v);
+    }
+    return "";
+}
+
 int main(int argc, char *argv[]) {
 
 	vertex nVtx, *adj;
 	edge nEdge, *xadj;
 
 	if (argc < 2) {
-		fprintf(stderr, "usage: %s "
-				"\n <filename>"
-				"\n <mode>\n", argv[0]);
+		cerr << "usage: "
+			<< std::endl
+			<< argv[0] << " <filename> <mode> [<top_k>] [<k_file>]" << std::endl;
 		exit(1);
 	}
 
@@ -33,12 +43,36 @@ int main(int argc, char *argv[]) {
 
 	nEdge = xadj[nVtx] / 2;
 
-	printf ("|V|: %d   |E|: %d\n", nVtx, nEdge);
+	std::ostringstream jsonSS;
+	g_jsonSS = &jsonSS;
 
+	jsonBeginObject(true, "environment");
+	jsonField(true, "app", string("pnd") + to_string(depth));
+	jsonField(false, "procs", env("SLURM_CPUS_PER_TASK"));
+	jsonField(false, "host", env("HOSTNAME"));
+	jsonEndObject();
+	jsonBeginObject(false, "dataset");
+	jsonField(true, "file", asdf);
+	jsonField(false, "vertex_count", nVtx);
+	jsonField(false, "edge_count", nEdge);
+	
+
+	/*
+	<< ",\n\t\t\"data_loading_time_sec\": " <<
+	<< ",\n\t\t\"triangle_count\": " <<
+	<< ",\n\t\t\"four_clique_count\": " <<
+	<< ",\n\t\t\"triangle_time_sec\": " <<
+	<< ",\n\t\t\"four_clique_time_sec\": " <<
+	<< ",\n\t\t\"bucket_construction_time_sec\": " <<
+	<< ",\n\t\t\"peeling_time_sec\": " <<
+	<< ",\n\t\t\"K_max\": " <<
+	<< ",\n\t\t\"K_count\": " <<
+	<< ",\n\t\t\"K_avg\": " <<
+	<< ",\n\t\t\"total_time_sec\": " <<
+	*/
 
 	string out_file;
 	FILE* fp;
-
 
 	vertex* Reals;
 	vector<int> vReals;
@@ -95,7 +129,7 @@ int main(int argc, char *argv[]) {
 	}
 	else if (depth == 612) {
 		if (argc < 5) { // todo: update to 4
-			cout << "K file is needed\n";
+			cerr << "K file is needed\n";
 			exit(1);
 		}
 		read_Ks (nVtx, argv[4], &P); // todo: update to 3
@@ -105,19 +139,12 @@ int main(int argc, char *argv[]) {
 	}
 	else if (depth == -12) {
 		if (argc < 5) { // todo: update to 4
-			cout << "Top k number is needed\n";
+			cerr << "Top k number is needed\n";
 			exit(1);
 		}
 		vertex top_k = atoi(argv[4]);
 		fast12DegeneracyNumber (nVtx, adj, xadj, P, top_k);
 	}
-
-
-
-
-
-
-
 
 
 
@@ -141,7 +168,7 @@ int main(int argc, char *argv[]) {
 	}
 	else if (depth == 623) {
 		if (argc < 5) { // todo: update to 4
-			cout << "T file is needed\n";
+			cerr << "T file is needed\n";
 			exit(1);
 		}
 		read_Ks (nEdge, argv[4], &P); // todo: update to 3
@@ -151,7 +178,7 @@ int main(int argc, char *argv[]) {
 	}
 	else if (depth == -23) {
 		if (argc < 5) { // todo: update to 4
-			cout << "Top k number is needed\n";
+			cerr << "Top k number is needed\n";
 			exit(1);
 		}
 		vertex top_k = atoi(argv[4]);
@@ -175,19 +202,6 @@ int main(int argc, char *argv[]) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 	if (depth == 341) {
 		vfile += "_34";
 		k34 (nVtx, nEdge, adj, xadj, P, vfile.c_str());
@@ -207,7 +221,7 @@ int main(int argc, char *argv[]) {
 	}
 	else if (depth == -34) {
 		if (argc < 5) { // todo: update to 4
-			cout << "Top k number is needed\n";
+			cerr << "Top k number is needed\n";
 			exit(1);
 		}
 		vertex top_k = atoi(argv[4]);
@@ -230,24 +244,17 @@ int main(int argc, char *argv[]) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 #ifdef DEBUG_0
 	if (depth == 340)
 		vReals.clear();
 	else if (depth == 120 || depth == 230)
 		free (Reals);
 #endif
+	
+	jsonEndObject();
+	jsonLastObject();
+	g_jsonSS = nullptr;
+	std::cout << jsonSS.str() << std::endl;
 
 	return 0;
 }

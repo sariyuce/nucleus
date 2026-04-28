@@ -82,6 +82,30 @@ struct hash<triple> {
 
 typedef vector<vector<vertex> > Graph;
 
+extern std::ostringstream* g_jsonSS; // format output in Json
+
+template <typename T>
+inline void jsonField(bool first_field, const std::string& key, const T& value) {
+	if (!g_jsonSS)
+		return;
+	(*g_jsonSS) << (first_field ? "{" : ",") << "\n\t\t\"" << key << "\": " << value;
+}
+
+inline void jsonBeginObject(bool first_object, const std::string& key) {
+	if (g_jsonSS)
+		(*g_jsonSS) << (first_object ? "{" : ",") << "\n\t\"" << key << "\":";
+}
+
+inline void jsonEndObject() {
+	if (g_jsonSS)
+		(*g_jsonSS) << "\n\t}";
+}
+
+inline void jsonLastObject() {
+	if (g_jsonSS)
+		(*g_jsonSS) << "\n}" << std::endl;
+}
+
 template <class T>
 inline void hash_combine(std::size_t & seed, const T & v)
 {
