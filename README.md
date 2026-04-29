@@ -33,7 +33,7 @@ Examples:
 ```bash
 sbatch ./scripts/nibi/run_nucleus_all.sbatch nd adjnoun.mtx 34 YES
 sbatch ./scripts/nibi/run_nucleus_all.sbatch bnd southern_woman.mtx WING YES
-sbatch ./scripts/nibi/run_nucleus_all.sbatch pnd <graph-file> 340
+sbatch ./scripts/nibi/run_nucleus_all.sbatch pnd <graph-file> 341
 ```
 
 The wrapper forwards the remaining arguments to the selected binary, so use the same program-specific arguments you would pass at the command line.

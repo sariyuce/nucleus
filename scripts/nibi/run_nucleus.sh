@@ -7,6 +7,7 @@
 #SBATCH --nodes=1               # Forces the job to run on exactly one physical node
 #SBATCH --ntasks=1              # Single task for the whole node
 #SBATCH --cpus-per-task=56      # Nibi H100 nodes (g*) have 112 CPUs total: 2 sockets x 56 cores x 1 thread
+#SBATCH --sockets-per-node=1    # Keep all cores on the same physical chip, To avoid Numa effects
 #SBATCH --mem=224G              # There are 4G per CPU so totaling 224G
 
 set -euo pipefail
@@ -78,12 +79,7 @@ run_single_target() {
 if [[ -z "$TARGET" ]]; then
   sweep_status=0
   for dataset in "${LARGE_DATASETS[@]}"; do
-    echo "Running nd for dataset: $dataset"
-    run_single_target nd "$dataset" 34 YES || sweep_status=$?
-    # echo "Running bnd for dataset: $dataset"
-    # run_single_target bnd "$dataset" WING YES || sweep_status=$?
-    echo "Running pnd for dataset: $dataset"
-    run_single_target pnd "$dataset" 340 || sweep_status=$?
+    run_single_target pnd "$dataset" 341 || sweep_status=$?
   done
 
   exit "$sweep_status"
